@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>塔羅抽牌（單檔版）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "微軟正黑體", "PingFang TC", "Noto Sans TC", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #764ba2;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .settings-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .probability-control {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            cursor: pointer;
+        }
+
+        input[type="number"] {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            text-align: center;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results-section {
+            min-height: 200px;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .results-header h2 {
+            color: #764ba2;
+            margin-bottom: 10px;
+        }
+
+        .question-display {
+            color: #666;
+            font-style: italic;
+            margin-bottom: 5px;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .card.reversed {
+            border-color: #dc3545;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
+        }
+
+        .card-position {
+            font-size: 0.85em;
+            color: #667eea;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .card-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .card-type {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .card-orientation {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .card-orientation.upright {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .card-orientation.reversed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .card-meaning {
+            color: #555;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .disabled-control {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔮 塔羅抽牌</h1>
+            <p class="subtitle">單檔版 · 離線可用</p>
+        </header>
+
+        <div class="settings-section">
+            <div class="form-group">
+                <label for="question">你的問題（可選）：</label>
+                <textarea id="question" placeholder="輸入你想詢問的問題..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>牌陣選擇：</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="spread-single" name="spread" value="single" checked>
+                        <label for="spread-single">單張牌</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="spread-three" name="spread" value="three">
+                        <label for="spread-three">三張牌（過去/現在/未來）</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="useReversed" checked>
+                    <label for="useReversed">使用逆位</label>
+                </div>
+                <div class="probability-control" id="probabilityControl">
+                    <label for="reversedProbability">逆位機率：</label>
+                    <input type="range" id="reversedProbability" min="0" max="100" value="50">
+                    <input type="number" id="reversedProbabilityNum" min="0" max="100" value="50">
+                    <span>%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-primary" id="drawBtn">開始抽牌</button>
+            <button class="btn-secondary" id="resetBtn">重置</button>
+        </div>
+
+        <div class="results-section" id="results">
+            <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="9" y1="9" x2="15" y2="15"></line>
+                    <line x1="15" y1="9" x2="9" y2="15"></line>
+                </svg>
+                <p>點擊「開始抽牌」進行占卜</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 塔羅牌資料（78 張） ==========
+        const DECK = [
+            // 大阿爾克那（Major Arcana）- 22張
+            { id: 0, name: "愚者", arcana: "major", suit: null, meaningUpright: "新的開始、冒險、純真的心靈、無限的可能性。", meaningReversed: "魯莽、輕率、缺乏計畫、逃避責任。" },
+            { id: 1, name: "魔術師", arcana: "major", suit: null, meaningUpright: "創造力、技能、意志力、將想法化為現實的能力。", meaningReversed: "操縱、詭計、缺乏技能、浪費才能。" },
+            { id: 2, name: "女祭司", arcana: "major", suit: null, meaningUpright: "直覺、神秘、內在智慧、潛意識的力量。", meaningReversed: "隱藏的動機、秘密、缺乏內在平衡。" },
+            { id: 3, name: "皇后", arcana: "major", suit: null, meaningUpright: "豐盛、養育、感性、創造力、自然的美。", meaningReversed: "過度依賴、窒息的關愛、缺乏成長。" },
+            { id: 4, name: "皇帝", arcana: "major", suit: null, meaningUpright: "權威、結構、控制、穩定的基礎。", meaningReversed: "專制、過度控制、缺乏紀律。" },
+            { id: 5, name: "教皇", arcana: "major", suit: null, meaningUpright: "傳統、精神指導、道德規範、學習。", meaningReversed: "反叛、不墨守成規、個人信念。" },
+            { id: 6, name: "戀人", arcana: "major", suit: null, meaningUpright: "愛情、和諧、關係、價值觀的選擇。", meaningReversed: "不和諧、價值觀衝突、不忠誠。" },
+            { id: 7, name: "戰車", arcana: "major", suit: null, meaningUpright: "意志力、決心、勝利、前進的動力。", meaningReversed: "失去方向、缺乏控制、阻礙。" },
+            { id: 8, name: "力量", arcana: "major", suit: null, meaningUpright: "內在力量、勇氣、耐心、溫柔的掌控。", meaningReversed: "自我懷疑、缺乏勇氣、濫用權力。" },
+            { id: 9, name: "隱者", arcana: "major", suit: null, meaningUpright: "內省、尋找真理、孤獨、內在指引。", meaningReversed: "孤立、迷失、過度隱居。" },
+            { id: 10, name: "命運之輪", arcana: "major", suit: null, meaningUpright: "命運、轉折點、週期、好運降臨。", meaningReversed: "厄運、抗拒改變、失控。" },
+            { id: 11, name: "正義", arcana: "major", suit: null, meaningUpright: "公平、真理、法律、因果報應。", meaningReversed: "不公平、逃避責任、不誠實。" },
+            { id: 12, name: "吊人", arcana: "major", suit: null, meaningUpright: "放手、新觀點、犧牲、等待的智慧。", meaningReversed: "無謂的犧牲、抗拒、僵局。" },
+            { id: 13, name: "死神", arcana: "major", suit: null, meaningUpright: "結束、轉變、放下過去、重生。", meaningReversed: "抗拒改變、無法放手、停滯。" },
+            { id: 14, name: "節制", arcana: "major", suit: null, meaningUpright: "平衡、調和、耐心、中庸之道。", meaningReversed: "失衡、過度、缺乏耐心。" },
+            { id: 15, name: "惡魔", arcana: "major", suit: null, meaningUpright: "束縛、誘惑、物質主義、陰影面。", meaningReversed: "解脫、覺醒、打破枷鎖。" },
+            { id: 16, name: "高塔", arcana: "major", suit: null, meaningUpright: "突然的改變、混亂、啟示、破壞舊結構。", meaningReversed: "逃避災難、恐懼改變、內在動盪。" },
+            { id: 17, name: "星星", arcana: "major", suit: null, meaningUpright: "希望、靈感、寧靜、精神的更新。", meaningReversed: "失去信心、絕望、缺乏目標。" },
+            { id: 18, name: "月亮", arcana: "major", suit: null, meaningUpright: "幻覺、恐懼、潛意識、不確定性。", meaningReversed: "釋放恐懼、清晰、直覺的提升。" },
+            { id: 19, name: "太陽", arcana: "major", suit: null, meaningUpright: "成功、喜悅、活力、正面能量。", meaningReversed: "暫時的低迷、過度樂觀、延遲的成功。" },
+            { id: 20, name: "審判", arcana: "major", suit: null, meaningUpright: "反省、救贖、內在呼喚、重生。", meaningReversed: "自我懷疑、逃避責任、缺乏閉合感。" },
+            { id: 21, name: "世界", arcana: "major", suit: null, meaningUpright: "完成、成就、旅程的終點、圓滿。", meaningReversed: "未完成、缺乏閉合感、延遲。" },
+
+            // 小阿爾克那（Minor Arcana）- 權杖（Wands）14張
+            { id: 22, name: "權杖王牌", arcana: "minor", suit: "wands", meaningUpright: "創意的火花、新機會、靈感、熱情的開始。", meaningReversed: "缺乏方向、延遲、創意受阻。" },
+            { id: 23, name: "權杖二", arcana: "minor", suit: "wands", meaningUpright: "計畫、決策、發現新視野、個人力量。", meaningReversed: "恐懼未知、缺乏計畫、猶豫不決。" },
+            { id: 24, name: "權杖三", arcana: "minor", suit: "wands", meaningUpright: "進展、擴張、遠見、領導力的展現。", meaningReversed: "延遲、挫折、缺乏遠見。" },
+            { id: 25, name: "權杖四", arcana: "minor", suit: "wands", meaningUpright: "慶祝、和諧、歡樂、穩定的基礎。", meaningReversed: "缺乏和諧、不穩定、延遲的慶祝。" },
+            { id: 26, name: "權杖五", arcana: "minor", suit: "wands", meaningUpright: "競爭、衝突、多樣的觀點、挑戰。", meaningReversed: "內在衝突、逃避競爭、和解。" },
+            { id: 27, name: "權杖六", arcana: "minor", suit: "wands", meaningUpright: "勝利、公開認可、進展、自信。", meaningReversed: "私人成就、自我懷疑、延遲。" },
+            { id: 28, name: "權杖七", arcana: "minor", suit: "wands", meaningUpright: "挑戰、堅持、捍衛立場、競爭優勢。", meaningReversed: "疲憊、放棄、不知所措。" },
+            { id: 29, name: "權杖八", arcana: "minor", suit: "wands", meaningUpright: "快速行動、進展、興奮、訊息。", meaningReversed: "延遲、挫折、缺乏動力。" },
+            { id: 30, name: "權杖九", arcana: "minor", suit: "wands", meaningUpright: "韌性、堅持、近乎成功、防守。", meaningReversed: "疲憊、偏執、僵化。" },
+            { id: 31, name: "權杖十", arcana: "minor", suit: "wands", meaningUpright: "重擔、責任、壓力、完成。", meaningReversed: "放下重擔、委派、崩潰。" },
+            { id: 32, name: "權杖侍者", arcana: "minor", suit: "wands", meaningUpright: "探索、興奮、自由精神、好消息。", meaningReversed: "缺乏方向、拖延、壞消息。" },
+            { id: 33, name: "權杖騎士", arcana: "minor", suit: "wands", meaningUpright: "行動、冒險、衝動、熱情追求。", meaningReversed: "魯莽、不耐煩、延遲。" },
+            { id: 34, name: "權杖王后", arcana: "minor", suit: "wands", meaningUpright: "勇氣、自信、獨立、熱情。", meaningReversed: "自私、嫉妒、不安全感。" },
+            { id: 35, name: "權杖國王", arcana: "minor", suit: "wands", meaningUpright: "領導力、願景、企業家精神、榮譽。", meaningReversed: "專制、無情、不寬容。" },
+
+            // 小阿爾克那（Minor Arcana）- 聖杯（Cups）14張
+            { id: 36, name: "聖杯王牌", arcana: "minor", suit: "cups", meaningUpright: "新的愛、情感開啟、直覺、創造力。", meaningReversed: "情感受阻、壓抑感受、創意枯竭。" },
+            { id: 37, name: "聖杯二", arcana: "minor", suit: "cups", meaningUpright: "夥伴關係、愛情、和諧、連結。", meaningReversed: "失衡、緊張、分離。" },
+            { id: 38, name: "聖杯三", arcana: "minor", suit: "cups", meaningUpright: "慶祝、友誼、創造力、社群。", meaningReversed: "過度放縱、八卦、孤立。" },
+            { id: 39, name: "聖杯四", arcana: "minor", suit: "cups", meaningUpright: "冥想、沉思、重新評估、不滿。", meaningReversed: "突然的覺醒、動機、新機會。" },
+            { id: 40, name: "聖杯五", arcana: "minor", suit: "cups", meaningUpright: "失落、悲傷、失望、專注於負面。", meaningReversed: "接受、前進、尋找希望。" },
+            { id: 41, name: "聖杯六", arcana: "minor", suit: "cups", meaningUpright: "懷舊、回憶、童年、重逢。", meaningReversed: "活在過去、不切實際、前進。" },
+            { id: 42, name: "聖杯七", arcana: "minor", suit: "cups", meaningUpright: "選擇、幻想、白日夢、願望。", meaningReversed: "做出選擇、清晰、腳踏實地。" },
+            { id: 43, name: "聖杯八", arcana: "minor", suit: "cups", meaningUpright: "放手、離開、尋找更多、精神成長。", meaningReversed: "恐懼改變、逃避、漂泊。" },
+            { id: 44, name: "聖杯九", arcana: "minor", suit: "cups", meaningUpright: "滿足、情感穩定、奢華、願望實現。", meaningReversed: "內在不滿、貪婪、表面快樂。" },
+            { id: 45, name: "聖杯十", arcana: "minor", suit: "cups", meaningUpright: "和諧、喜悅、家庭、情感圓滿。", meaningReversed: "家庭衝突、失和、價值觀不合。" },
+            { id: 46, name: "聖杯侍者", arcana: "minor", suit: "cups", meaningUpright: "創意訊息、直覺、好奇心、溫柔。", meaningReversed: "情緒不成熟、壞消息、創意受阻。" },
+            { id: 47, name: "聖杯騎士", arcana: "minor", suit: "cups", meaningUpright: "浪漫、魅力、想像力、追隨內心。", meaningReversed: "情緒波動、不切實際、喜怒無常。" },
+            { id: 48, name: "聖杯王后", arcana: "minor", suit: "cups", meaningUpright: "同理心、關懷、直覺、滋養。", meaningReversed: "情感依賴、不安全感、自我關注。" },
+            { id: 49, name: "聖杯國王", arcana: "minor", suit: "cups", meaningUpright: "情感平衡、外交、慷慨、智慧。", meaningReversed: "情緒操縱、喜怒無常、壓抑。" },
+
+            // 小阿爾克那（Minor Arcana）- 寶劍（Swords）14張
+            { id: 50, name: "寶劍王牌", arcana: "minor", suit: "swords", meaningUpright: "突破、清晰、真理、心智力量。", meaningReversed: "混亂、殘酷、濫用權力。" },
+            { id: 51, name: "寶劍二", arcana: "minor", suit: "swords", meaningUpright: "艱難的抉擇、僵局、否認、平衡。", meaningReversed: "猶豫不決、困惑、訊息過載。" },
+            { id: 52, name: "寶劍三", arcana: "minor", suit: "swords", meaningUpright: "心碎、悲傷、痛苦、失落。", meaningReversed: "復原、寬恕、釋放痛苦。" },
+            { id: 53, name: "寶劍四", arcana: "minor", suit: "swords", meaningUpright: "休息、恢復、沉思、準備。", meaningReversed: "疲憊、壓力、躁動。" },
+            { id: 54, name: "寶劍五", arcana: "minor", suit: "swords", meaningUpright: "衝突、緊張、失敗、不公平。", meaningReversed: "和解、化解衝突、前進。" },
+            { id: 55, name: "寶劍六", arcana: "minor", suit: "swords", meaningUpright: "過渡、改變、前進、療癒之旅。", meaningReversed: "抗拒改變、未解決的問題、停滯。" },
+            { id: 56, name: "寶劍七", arcana: "minor", suit: "swords", meaningUpright: "背叛、欺騙、策略、躲避。", meaningReversed: "良心發現、坦承、改過自新。" },
+            { id: 57, name: "寶劍八", arcana: "minor", suit: "swords", meaningUpright: "限制、困境、無力、受困。", meaningReversed: "釋放、自由、新觀點。" },
+            { id: 58, name: "寶劍九", arcana: "minor", suit: "swords", meaningUpright: "焦慮、憂慮、噩夢、恐懼。", meaningReversed: "希望、恢復、克服恐懼。" },
+            { id: 59, name: "寶劍十", arcana: "minor", suit: "swords", meaningUpright: "結束、痛苦、背叛、觸底。", meaningReversed: "復原、重生、抵抗。" },
+            { id: 60, name: "寶劍侍者", arcana: "minor", suit: "swords", meaningUpright: "好奇、機警、活躍的思維、警戒。", meaningReversed: "八卦、間諜、殘酷溝通。" },
+            { id: 61, name: "寶劍騎士", arcana: "minor", suit: "swords", meaningUpright: "行動、衝動、雄心、捍衛真理。", meaningReversed: "魯莽、不體貼、全有或全無。" },
+            { id: 62, name: "寶劍王后", arcana: "minor", suit: "swords", meaningUpright: "獨立、清晰思考、直接、公正。", meaningReversed: "冷酷、殘忍、苦澀。" },
+            { id: 63, name: "寶劍國王", arcana: "minor", suit: "swords", meaningUpright: "智慧、權威、真理、清晰決策。", meaningReversed: "操縱、暴虐、濫用權力。" },
+
+            // 小阿爾克那（Minor Arcana）- 錢幣（Pentacles）14張
+            { id: 64, name: "錢幣王牌", arcana: "minor", suit: "pentacles", meaningUpright: "新機會、繁榮、物質豐盛、顯化。", meaningReversed: "失去機會、缺乏計畫、財務不安。" },
+            { id: 65, name: "錢幣二", arcana: "minor", suit: "pentacles", meaningUpright: "平衡、適應、時間管理、優先順序。", meaningReversed: "失衡、過度承諾、混亂。" },
+            { id: 66, name: "錢幣三", arcana: "minor", suit: "pentacles", meaningUpright: "團隊合作、學習、實施、能力認可。", meaningReversed: "缺乏團隊合作、技能不足、專注分散。" },
+            { id: 67, name: "錢幣四", arcana: "minor", suit: "pentacles", meaningUpright: "保守、安全、儲蓄、掌控。", meaningReversed: "貪婪、物質主義、自私。" },
+            { id: 68, name: "錢幣五", arcana: "minor", suit: "pentacles", meaningUpright: "財務困難、貧困、失去、孤立。", meaningReversed: "復原、改善、接受幫助。" },
+            { id: 69, name: "錢幣六", arcana: "minor", suit: "pentacles", meaningUpright: "慈善、慷慨、分享、公平交易。", meaningReversed: "債務、自私、單向給予。" },
+            { id: 70, name: "錢幣七", arcana: "minor", suit: "pentacles", meaningUpright: "投資、耐心、長期願景、持續努力。", meaningReversed: "缺乏長期願景、有限的成功、焦慮。" },
+            { id: 71, name: "錢幣八", arcana: "minor", suit: "pentacles", meaningUpright: "技能發展、勤奮、專注、投入工作。", meaningReversed: "缺乏專注、完美主義、學習受阻。" },
+            { id: 72, name: "錢幣九", arcana: "minor", suit: "pentacles", meaningUpright: "豐盛、奢華、自給自足、財務獨立。", meaningReversed: "過度工作、財務挫折、缺乏平衡。" },
+            { id: 73, name: "錢幣十", arcana: "minor", suit: "pentacles", meaningUpright: "財富、家庭、遺產、長期成功。", meaningReversed: "財務失敗、家庭衝突、孤立。" },
+            { id: 74, name: "錢幣侍者", arcana: "minor", suit: "pentacles", meaningUpright: "顯化、財務機會、技能發展、好消息。", meaningReversed: "缺乏進展、拖延、壞消息。" },
+            { id: 75, name: "錢幣騎士", arcana: "minor", suit: "pentacles", meaningUpright: "效率、勤奮、保守、責任感。", meaningReversed: "完美主義、工作狂、僵化。" },
+            { id: 76, name: "錢幣王后", arcana: "minor", suit: "pentacles", meaningUpright: "養育、實用、提供、腳踏實地。", meaningReversed: "工作與生活失衡、疏忽、財務不安。" },
+            { id: 77, name: "錢幣國王", arcana: "minor", suit: "pentacles", meaningUpright: "財富、成功、領導力、穩定提供。", meaningReversed: "貪婪、物質主義、財務不穩。" }
+        ];
+
+        // ========== 牌陣定義 ==========
+        const SPREADS = {
+            single: {
+                name: "單張牌",
+                count: 1,
+                positions: [{ key: "card", label: "" }]
+            },
+            three: {
+                name: "三張牌",
+                count: 3,
+                positions: [
+                    { key: "past", label: "過去" },
+                    { key: "present", label: "現在" },
+                    { key: "future", label: "未來" }
+                ]
+            }
+        };
+
+        // ========== 全域變數 ==========
+        let currentResults = null;
+
+        // ========== DOM 元素 ==========
+        const questionInput = document.getElementById('question');
+        const spreadRadios = document.getElementsByName('spread');
+        const useReversedCheckbox = document.getElementById('useReversed');
+        const reversedProbabilityRange = document.getElementById('reversedProbability');
+        const reversedProbabilityNum = document.getElementById('reversedProbabilityNum');
+        const probabilityControl = document.getElementById('probabilityControl');
+        const drawBtn = document.getElementById('drawBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const resultsDiv = document.getElementById('results');
+
+        // ========== 初始化 ==========
+        function init() {
+            // 綁定事件
+            useReversedCheckbox.addEventListener('change', handleUseReversedChange);
+            reversedProbabilityRange.addEventListener('input', (e) => {
+                reversedProbabilityNum.value = e.target.value;
+            });
+            reversedProbabilityNum.addEventListener('input', (e) => {
+                let value = parseInt(e.target.value);
+                if (isNaN(value)) value = 0;
+                if (value < 0) value = 0;
+                if (value > 100) value = 100;
+                e.target.value = value;
+                reversedProbabilityRange.value = value;
+            });
+            drawBtn.addEventListener('click', handleDraw);
+            resetBtn.addEventListener('click', handleReset);
+
+            // 初始狀態
+            handleUseReversedChange();
+        }
+
+        // ========== 事件處理 ==========
+        function handleUseReversedChange() {
+            if (useReversedCheckbox.checked) {
+                probabilityControl.classList.remove('disabled-control');
+            } else {
+                probabilityControl.classList.add('disabled-control');
+            }
+        }
+
+        function handleDraw() {
+            // 獲取設定
+            const question = questionInput.value.trim();
+            const spread = getSelectedSpread();
+            const useReversed = useReversedCheckbox.checked;
+            const reversedProbability = parseInt(reversedProbabilityRange.value);
+
+            // 抽牌
+            const drawnCards = drawCards(spread.count, useReversed, reversedProbability);
+            
+            // 添加位置資訊
+            const results = drawnCards.map((card, index) => ({
+                ...card,
+                position: spread.positions[index]
+            }));
+
+            // 儲存結果
+            currentResults = {
+                question,
+                spread: spread.name,
+                cards: results
+            };
+
+            // 顯示結果
+            renderResults();
+        }
+
+        function handleReset() {
+            // 清空問題
+            questionInput.value = '';
+            
+            // 清空結果
+            currentResults = null;
+            
+            // 重新渲染空狀態
+            renderEmptyState();
+        }
+
+        // ========== 抽牌邏輯 ==========
+        function getSelectedSpread() {
+            for (let radio of spreadRadios) {
+                if (radio.checked) {
+                    return SPREADS[radio.value];
+                }
+            }
+            return SPREADS.single;
+        }
+
+        function shuffle(array) {
+            // Fisher-Yates 洗牌演算法
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function drawCards(count, useReversed, reversedProbability) {
+            // 洗牌
+            const shuffledDeck = shuffle(DECK);
+            
+            // 抽取前 N 張
+            const drawn = shuffledDeck.slice(0, count);
+            
+            // 決定正逆位
+            return drawn.map(card => {
+                const orientation = getOrientation(useReversed, reversedProbability);
+                const meaningText = orientation === 'upright' ? card.meaningUpright : card.meaningReversed;
+                
+                return {
+                    id: card.id,
+                    name: card.name,
+                    arcana: card.arcana,
+                    suit: card.suit,
+                    orientation,
+                    meaningText
+                };
+            });
+        }
+
+        function getOrientation(useReversed, reversedProbability) {
+            if (!useReversed) {
+                return 'upright';
+            }
+            return Math.random() * 100 < reversedProbability ? 'reversed' : 'upright';
+        }
+
+        // ========== 渲染邏輯 ==========
+        function renderResults() {
+            if (!currentResults) {
+                renderEmptyState();
+                return;
+            }
+
+            const { question, spread, cards } = currentResults;
+
+            let html = '<div class="results-header">';
+            html += '<h2>🔮 抽牌結果</h2>';
+            
+            if (question) {
+                html += `<p class="question-display">問題：${escapeHtml(question)}</p>`;
+            } else {
+                html += '<p class="question-display">（未填寫問題）</p>';
+            }
+            
+            html += `<p style="color: #999; font-size: 0.9em;">牌陣：${spread}</p>`;
+            html += '</div>';
+
+            html += '<div class="cards-container">';
+            
+            cards.forEach(card => {
+                const suitText = getSuitText(card.suit);
+                const typeText = card.arcana === 'major' ? '大阿爾克那' : `小阿爾克那 · ${suitText}`;
+                const orientationText = card.orientation === 'upright' ? '正位' : '逆位';
+                const orientationClass = card.orientation === 'upright' ? 'upright' : 'reversed';
+                const cardClass = card.orientation === 'upright' ? '' : 'reversed';
+
+                html += `<div class="card ${cardClass}">`;
+                
+                if (card.position && card.position.label) {
+                    html += `<div class="card-position">${card.position.label}</div>`;
+                }
+                
+                html += `<div class="card-name">${escapeHtml(card.name)}</div>`;
+                html += `<div class="card-type">${typeText}</div>`;
+                html += `<span class="card-orientation ${orientationClass}">${orientationText}</span>`;
+                html += `<div class="card-meaning">${escapeHtml(card.meaningText)}</div>`;
+                html += '</div>';
+            });
+            
+            html += '</div>';
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function renderEmptyState() {
+            resultsDiv.innerHTML = `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="9" y1="9" x2="15" y2="15"></line>
+                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                    </svg>
+                    <p>點擊「開始抽牌」進行占卜</p>
+                </div>
+            `;
+        }
+
+        function getSuitText(suit) {
+            const suits = {
+                wands: '權杖',
+                cups: '聖杯',
+                swords: '寶劍',
+                pentacles: '錢幣'
+            };
+            return suits[suit] || '';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ========== 啟動 ==========
+        init();
+    </script>
+</body>
+</html>
